@@ -164,6 +164,20 @@ function Quiz(props: {
   const q = byId.get(id)!
   const chosen = session.chosen[id]
   const answered = chosen !== undefined
+  const isCorrect = answered && chosen === q.correct
+  // Переход дальше — ровно один раз на вопрос (таймер и клавиатура не должны пропустить следующий).
+  const advanced = useRef(false)
+  const next = useCallback(() => {
+    if (advanced.current) return
+    advanced.current = true
+    onNext()
+  }, [onNext])
+  // Верный ответ: коротко подсвечиваем зелёным и сразу переходим к следующему вопросу.
+  useEffect(() => {
+    if (!isCorrect) return
+    const t = setTimeout(next, 600)
+    return () => clearTimeout(t)
+  }, [isCorrect, next])
   // Защита от мисклика: первое нажатие выбирает вариант, повторное — подтверждает.
   const [selected, setSelected] = useState<number | null>(null)
   const pick = useCallback(
@@ -180,11 +194,11 @@ function Quiz(props: {
       const n = Number(e.key)
       if (!answered && n >= 1 && n <= q.answers.length) pick(n - 1)
       else if (!answered && selected !== null && e.key === 'Enter') { e.preventDefault(); onAnswer(selected) }
-      else if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onNext() }
+      else if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [answered, selected, q, pick, onAnswer, onNext])
+  }, [answered, selected, q, pick, onAnswer, next])
 
   return (
     <div className="page quiz">
@@ -211,13 +225,11 @@ function Quiz(props: {
           )
         })}
       </ol>
-      {answered && (
-        <div className={`feedback ${chosen === q.correct ? 'ok' : 'bad'}`}>
-          <p className="verdict">
-            {chosen === q.correct ? 'Верно' : 'Неверно'}
-          </p>
+      {answered && !isCorrect && (
+        <div className="feedback bad">
+          <p className="verdict">Неверно</p>
           {q.tip && <p className="tip">{q.tip}</p>}
-          <button className="primary" onClick={onNext}>
+          <button className="primary" onClick={next}>
             {session.index + 1 < session.ids.length ? 'Дальше' : 'Завершить серию'}
           </button>
         </div>
