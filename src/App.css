@@ -32,7 +32,6 @@ h2 { font-size: 19px; font-weight: 600; margin: 14px 0; }
 .lvl2 { border-color: var(--l2); } .bar .lvl2 { background: var(--l2); }
 .lvl3 { border-color: var(--l3); } .bar .lvl3 { background: var(--l3); }
 .tile.lvl0, .tile.lvl1, .tile.lvl2, .tile.lvl3 { border-left-color: var(--line); border-right-color: var(--line); border-bottom-color: var(--line); }
-.badge { padding: 1px 8px; border-radius: 10px; border: 1px solid; font-size: 12px; }
 
 .actions { display: flex; flex-direction: column; gap: 10px; margin: 24px 0; }
 .actions button, .feedback button { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 17px; }
@@ -51,7 +50,6 @@ button.danger { color: var(--bad); }
 .answers .num { color: var(--muted); font-weight: 600; }
 .answers .text { flex: 1; }
 .answers .selected { border-color: var(--accent); border-width: 2px; padding: 11px 13px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
-.answers .confirm { align-self: center; white-space: nowrap; font-size: 12px; font-weight: 600; color: #fff; background: var(--accent); border-radius: 8px; padding: 3px 8px; }
 .answers .right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
 .answers .wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--card)); }
 .answers .dim { opacity: .55; }

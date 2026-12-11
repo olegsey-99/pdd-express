@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { db, exportData, getLastBatch, importData, loadProgress, loadQuestions, resetAll, type Question, type Session } from './lib/db'
-import { applyAnswer, countByLevel, LEVELS, MAX_LEVEL, nextReadyIn, selectBatch, type Level, type Progress } from './lib/express'
+import { applyAnswer, countByLevel, LEVELS, MAX_LEVEL, nextReadyIn, selectBatch, type Progress } from './lib/express'
 import './App.css'
 
 type Screen = 'home' | 'quiz' | 'summary'
@@ -85,7 +85,7 @@ export default function App() {
   if (!questions) return <div className="page"><p className="muted">Загрузка вопросов…</p></div>
 
   if (screen === 'quiz' && session) {
-    return <Quiz key={session.ids[session.index]} session={session} byId={byId} progress={progress} onAnswer={answer} onNext={goNext} onExit={() => setScreen('home')} />
+    return <Quiz key={session.ids[session.index]} session={session} byId={byId} onAnswer={answer} onNext={goNext} onExit={() => setScreen('home')} />
   }
 
   const counts = countByLevel(ids, progress)
@@ -155,19 +155,15 @@ function Stats({ counts, total }: { counts: number[]; total: number }) {
 function Quiz(props: {
   session: Session
   byId: Map<string, Question>
-  progress: Map<string, Progress>
   onAnswer: (i: number) => void
   onNext: () => void
   onExit: () => void
 }) {
-  const { session, byId, progress, onAnswer, onNext, onExit } = props
+  const { session, byId, onAnswer, onNext, onExit } = props
   const id = session.ids[session.index]
   const q = byId.get(id)!
   const chosen = session.chosen[id]
   const answered = chosen !== undefined
-  // Уровень до ответа запоминаем при первом показе вопроса.
-  const levelBefore = useRef<Level>(progress.get(id)?.level ?? 0)
-  const levelAfter = progress.get(id)?.level ?? 0
   // Защита от мисклика: первое нажатие выбирает вариант, повторное — подтверждает.
   const [selected, setSelected] = useState<number | null>(null)
   const pick = useCallback(
@@ -198,7 +194,7 @@ function Quiz(props: {
       </header>
       <div className="progressline"><span style={{ width: `${((session.index + (answered ? 1 : 0)) / session.ids.length) * 100}%` }} /></div>
       <p className="muted small">
-        Билет {q.ticket}, вопрос {q.number} · <span className={`badge lvl${levelBefore.current}`}>{LEVELS[levelBefore.current]}</span>
+        Билет {q.ticket}, вопрос {q.number}
       </p>
       {q.image && <img src={`${import.meta.env.BASE_URL}${q.image}`} alt="" />}
       <h2>{q.question}</h2>
@@ -210,7 +206,6 @@ function Quiz(props: {
               <button className={cls} disabled={answered} onClick={() => pick(i)}>
                 <span className="num">{i + 1}</span>
                 <span className="text">{a}</span>
-                {!answered && i === selected && <span className="confirm">Нажмите ещё раз</span>}
               </button>
             </li>
           )
@@ -219,7 +214,7 @@ function Quiz(props: {
       {answered && (
         <div className={`feedback ${chosen === q.correct ? 'ok' : 'bad'}`}>
           <p className="verdict">
-            {chosen === q.correct ? 'Верно' : 'Неверно'} · {LEVELS[levelBefore.current]} → {LEVELS[levelAfter]}
+            {chosen === q.correct ? 'Верно' : 'Неверно'}
           </p>
           {q.tip && <p className="tip">{q.tip}</p>}
           <button className="primary" onClick={onNext}>
