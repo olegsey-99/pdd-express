@@ -120,7 +120,7 @@ export default function App() {
         ) : done ? (
           <p className="big">Все вопросы на «знаю отлично» 🎉</p>
         ) : wait === 0 ? (
-          <button className="primary" onClick={() => startBatch()}>Начать серию</button>
+          <button className="primary start-series" onClick={() => startBatch()}>Начать серию</button>
         ) : (
           <>
             <p>Все оставшиеся вопросы недавно были. Следующий появится через {formatWait(wait ?? 0)}.</p>
